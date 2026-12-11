@@ -10,6 +10,16 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
 
 let allStatuses = [];
 
+// XSS Prevention: HTML escape utility
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
         async function loadStatuses() {
           try {
             const res = await fetch('/api/http/statuses');
@@ -50,7 +60,7 @@ let allStatuses = [];
             if (s.code >= 500) badgeBg = 'bg-rose-50 text-rose-800 border-rose-200';
 
             return `
-              <div onclick="openModal(${s.code})" class="p-5 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 hover:shadow-md transition duration-200 flex flex-col justify-between group cursor-pointer">
+              <div data-vibe-onclick="openModal|t:s.code" class="p-5 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 hover:shadow-md transition duration-200 flex flex-col justify-between group cursor-pointer">
                 <div>
                   <div class="flex items-center justify-between mb-3">
                     <span class="text-2xl font-bold font-mono text-mistral-ink group-hover:text-mistral-orange transition">${s.code}</span>
@@ -117,3 +127,4 @@ let allStatuses = [];
           loadStatuses();
           detectHardware();
         });
+window.openModal = openModal;
